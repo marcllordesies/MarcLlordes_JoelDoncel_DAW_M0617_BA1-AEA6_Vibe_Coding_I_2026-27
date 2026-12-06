@@ -3,8 +3,10 @@
 namespace App\Http\Controllers;
 
 use App\Models\FootballMatch;
+use App\Models\Player;
 use App\Models\Team;
 use Illuminate\View\View;
+use RuntimeException;
 
 class HomeController extends Controller
 {
@@ -79,19 +81,45 @@ class HomeController extends Controller
             return strcmp($left['team']->name, $right['team']->name);
         })->values();
 
-        $topPlayers = $teams
-            ->flatMap(fn (Team $team) => $team->players)
-            ->sort(function ($left, $right): int {
-                if ($left->goals !== $right->goals) {
-                    return $left->goals > $right->goals ? -1 : 1;
-                }
-                if ($left->assists !== $right->assists) {
-                    return $left->assists > $right->assists ? -1 : 1;
-                }
-                return strcmp($left->name, $right->name);
-            })
-            ->take(10)
-            ->values();
+        if ($matches->first()?->league?->name === 'LaLiga EA SPORTS 2026/27') {
+            $officialPlayerStatistics = json_decode(
+                file_get_contents(database_path('seeders/data/laliga_2026_27_top_players.json')),
+                true,
+                512,
+                JSON_THROW_ON_ERROR
+            );
+            $topPlayers = collect($officialPlayerStatistics['players'])
+                ->map(function (array $statistics) use ($teams): Player {
+                    $team = $teams->firstWhere('code', $statistics['team_code']);
+                    $player = $team?->players->firstWhere('name', $statistics['player_name']);
+                    if (! $player) {
+                        throw new RuntimeException('Official LaLiga player statistics reference an unknown player.');
+                    }
+
+                    $player->setAttribute('name', $statistics['display_name']);
+                    $player->setAttribute('goals', $statistics['goals']);
+                    $player->setAttribute('assists', $statistics['assists']);
+                    $player->setAttribute('yellow_cards', $statistics['yellow_cards']);
+                    $player->setAttribute('red_cards', $statistics['red_cards']);
+
+                    return $player;
+                })
+                ->values();
+        } else {
+            $topPlayers = $teams
+                ->flatMap(fn (Team $team) => $team->players)
+                ->sort(function ($left, $right): int {
+                    if ($left->goals !== $right->goals) {
+                        return $left->goals > $right->goals ? -1 : 1;
+                    }
+                    if ($left->assists !== $right->assists) {
+                        return $left->assists > $right->assists ? -1 : 1;
+                    }
+                    return strcmp($left->name, $right->name);
+                })
+                ->take(10)
+                ->values();
+        }
 
         return view('home', [
             'matchesByMatchday' => $matchesByMatchday,

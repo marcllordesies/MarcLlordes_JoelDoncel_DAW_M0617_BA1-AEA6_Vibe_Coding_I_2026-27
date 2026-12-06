@@ -18,9 +18,16 @@ class MatchEvent extends Model
         'player_id',
         'related_player_id',
         'type',
+        'is_penalty',
+        'is_own_goal',
         'minute',
         'minute_label',
         'description',
+    ];
+
+    protected $casts = [
+        'is_penalty' => 'boolean',
+        'is_own_goal' => 'boolean',
     ];
 
     public function match(): BelongsTo

@@ -1,0 +1,116 @@
+{
+  "season": "2026/27",
+  "source": "https://www.laliga.com/estadisticas/laliga-easports/goleadores/pagina/1",
+  "players": [
+    {
+      "team_code": "BAR",
+      "player_name": "Raphinha",
+      "display_name": "Raphinha",
+      "aliases": ["Raphael Dias Belloli"],
+      "goals": 21,
+      "assists": 3,
+      "yellow_cards": 1,
+      "red_cards": 0,
+      "profile": "https://www.laliga.com/jugador/raphinha"
+    },
+    {
+      "team_code": "RMA",
+      "player_name": "Kylian Mbappé",
+      "display_name": "Mbappé",
+      "aliases": [],
+      "goals": 14,
+      "assists": 3,
+      "yellow_cards": 3,
+      "red_cards": 0,
+      "profile": "https://www.laliga.com/jugador/kylian-mbappe-lottin"
+    },
+    {
+      "team_code": "RAC",
+      "player_name": "Yassir Zabiri",
+      "display_name": "Zabiri",
+      "aliases": [],
+      "goals": 12,
+      "assists": 0,
+      "yellow_cards": 4,
+      "red_cards": 0,
+      "profile": "https://www.laliga.com/jugador/yassir-zabiri"
+    },
+    {
+      "team_code": "BAR",
+      "player_name": "Lamine Yamal",
+      "display_name": "Lamine Yamal",
+      "aliases": ["Lamine Yamal Nasraoui Ebana"],
+      "goals": 12,
+      "assists": 11,
+      "yellow_cards": 4,
+      "red_cards": 0,
+      "profile": "https://www.laliga.com/jugador/lamine-yamal"
+    },
+    {
+      "team_code": "OSA",
+      "player_name": "Ante Budimir",
+      "display_name": "Budimir",
+      "aliases": [],
+      "goals": 9,
+      "assists": 0,
+      "yellow_cards": 2,
+      "red_cards": 0,
+      "profile": "https://www.laliga.com/jugador/budimir"
+    },
+    {
+      "team_code": "ESP",
+      "player_name": "Roberto Fernández",
+      "display_name": "Roberto",
+      "aliases": [],
+      "goals": 8,
+      "assists": 0,
+      "yellow_cards": 1,
+      "red_cards": 0,
+      "profile": "https://www.laliga.com/jugador/roberto-fernandez-2"
+    },
+    {
+      "team_code": "BAR",
+      "player_name": "Fermín López",
+      "display_name": "Fermin",
+      "aliases": [],
+      "goals": 8,
+      "assists": 6,
+      "yellow_cards": 4,
+      "red_cards": 1,
+      "profile": "https://www.laliga.com/jugador/fermin-lopez"
+    },
+    {
+      "team_code": "RAY",
+      "player_name": "Sergio Camello",
+      "display_name": "Camello",
+      "aliases": [],
+      "goals": 7,
+      "assists": 2,
+      "yellow_cards": 5,
+      "red_cards": 0,
+      "profile": "https://www.laliga.com/jugador/camello"
+    },
+    {
+      "team_code": "DEP",
+      "player_name": "Pierre-Emerick Aubameyang",
+      "display_name": "Aubameyang",
+      "aliases": [],
+      "goals": 7,
+      "assists": 2,
+      "yellow_cards": 1,
+      "red_cards": 0,
+      "profile": "https://www.laliga.com/jugador/pierre-emerick-aubameyang"
+    },
+    {
+      "team_code": "ALA",
+      "player_name": "Lucas Boyé",
+      "display_name": "Lucas Boyé",
+      "aliases": [],
+      "goals": 7,
+      "assists": 1,
+      "yellow_cards": 2,
+      "red_cards": 0,
+      "profile": "https://www.laliga.com/jugador/lucas-boye"
+    }
+  ]
+}

@@ -9,7 +9,7 @@ Aquest directori conté un MVP funcional de MergeYGol amb estructura Laravel:
 - Comentaris per usuaris autenticats.
 - Registre d'esdeveniments per admin.
 
-Les jornades, resultats i esdeveniments de LaLiga 2026/27 se sincronitzen des del fitxer `database/seeders/data/laliga_2026_27.json`, recopilat de les [pàgines oficials de resultats de LaLiga](https://www.laliga.com/laliga-easports/resultados/2026-27/jornada-1).
+Les jornades, resultats, alineacions, suplents, entrenadors, substitucions i altres esdeveniments de LaLiga 2026/27 se sincronitzen des del fitxer `database/seeders/data/laliga_2026_27.json`, recopilat de les [pàgines oficials de resultats de LaLiga](https://www.laliga.com/laliga-easports/resultados/2026-27/jornada-1). Les posicions tàctiques de cada titular (`role` i `formation_place`) i les estadístiques dels partits s'han contrastat per partit amb les dades de [resum d'ESPN](https://site.api.espn.com/apis/site/v2/sports/soccer/esp.1/summary). Les estadístiques generals dels principals golejadors s'actualitzen amb les xifres vigents de les fitxes oficials de LaLiga, conservades a `database/seeders/data/laliga_2026_27_top_players.json`; això no modifica els resultats dels partits.
 
 ## 1. Integracio en un projecte Laravel
 

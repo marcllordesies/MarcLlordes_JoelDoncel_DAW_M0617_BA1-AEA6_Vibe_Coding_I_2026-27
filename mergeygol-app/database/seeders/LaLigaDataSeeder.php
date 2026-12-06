@@ -9,6 +9,7 @@ use App\Models\Player;
 use App\Models\Team;
 use Carbon\Carbon;
 use Illuminate\Database\Seeder;
+use Illuminate\Support\Collection;
 use RuntimeException;
 
 class LaLigaDataSeeder extends Seeder
@@ -72,6 +73,8 @@ class LaLigaDataSeeder extends Seeder
                     'minute' => $fixture['status'] === 'finished' ? 90 : 0,
                     'local_goals' => $fixture['home_score'],
                     'away_goals' => $fixture['away_score'],
+                    'lineups' => $fixture['lineups'] ?? null,
+                    'statistics' => $fixture['statistics'] ?? null,
                 ]
             );
             foreach ($fixture['events'] as $eventData) {
@@ -106,6 +109,8 @@ class LaLigaDataSeeder extends Seeder
                     'player_id' => $player->id,
                     'related_player_id' => $relatedPlayer?->id,
                     'type' => $eventData['type'],
+                    'is_penalty' => ! empty($eventData['penalty']),
+                    'is_own_goal' => ! empty($eventData['own_goal']),
                     'minute' => $eventData['minute'],
                     'minute_label' => $eventData['minute_label'],
                     'description' => $description,
@@ -131,6 +136,55 @@ class LaLigaDataSeeder extends Seeder
         Player::whereIn('team_id', $teams->pluck('id'))
             ->update(['goals' => 0, 'assists' => 0, 'yellow_cards' => 0, 'red_cards' => 0]);
         $this->recalculatePlayerStatistics($league);
+        $this->applyOfficialPlayerStatistics($teams);
+    }
+
+    private function applyOfficialPlayerStatistics(Collection $teams): void
+    {
+        $playerStatistics = json_decode(
+            file_get_contents(database_path('seeders/data/laliga_2026_27_top_players.json')),
+            true,
+            512,
+            JSON_THROW_ON_ERROR
+        );
+
+        foreach ($playerStatistics['players'] as $statistics) {
+            $team = $teams->get($statistics['team_code']);
+            if (! $team) {
+                throw new RuntimeException('Official LaLiga player statistics reference an unknown team.');
+            }
+
+            $player = Player::where('team_id', $team->id)
+                ->where('name', $statistics['player_name'])
+                ->first();
+            if (! $player) {
+                throw new RuntimeException('Official LaLiga player statistics reference an unknown player.');
+            }
+
+            $totals = [
+                'goals' => $statistics['goals'],
+                'assists' => $statistics['assists'],
+                'yellow_cards' => $statistics['yellow_cards'],
+                'red_cards' => $statistics['red_cards'],
+            ];
+            $player->update($totals);
+
+            foreach ($statistics['aliases'] as $aliasName) {
+                $alias = Player::where('team_id', $team->id)
+                    ->where('name', $aliasName)
+                    ->first();
+                if (! $alias) {
+                    throw new RuntimeException('Official LaLiga player statistics reference an unknown player alias.');
+                }
+
+                $alias->update([
+                    'goals' => 0,
+                    'assists' => 0,
+                    'yellow_cards' => 0,
+                    'red_cards' => 0,
+                ]);
+            }
+        }
     }
 
     private function recalculatePlayerStatistics(League $league): void
@@ -141,6 +195,7 @@ class LaLigaDataSeeder extends Seeder
             if (
                 $event->type === 'goal'
                 && $event->player_id
+                && ! $event->is_own_goal
                 && ! str_contains($event->description ?? '', 'gol en pròpia porteria')
             ) {
                 Player::whereKey($event->player_id)->increment('goals');

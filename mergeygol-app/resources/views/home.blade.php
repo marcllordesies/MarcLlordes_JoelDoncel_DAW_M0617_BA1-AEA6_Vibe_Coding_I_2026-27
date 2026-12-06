@@ -25,9 +25,19 @@
                                 <span>{{ $match->start_at?->format('d/m/Y H:i') }}</span>
                             </div>
                             <div class="teams-score">
-                                <strong>{{ $match->localTeam->code }}</strong>
+                                <span class="team-score-side team-score-local">
+                                    @if($match->localTeam->logo_url)
+                                        <img src="{{ $match->localTeam->logo_url }}" alt="Escut del {{ $match->localTeam->name }}" loading="lazy" decoding="async">
+                                    @endif
+                                    <strong>{{ $match->localTeam->code }}</strong>
+                                </span>
                                 <span class="score">{{ $match->status === 'scheduled' ? '-' : $match->local_goals }} - {{ $match->status === 'scheduled' ? '-' : $match->away_goals }}</span>
-                                <strong>{{ $match->awayTeam->code }}</strong>
+                                <span class="team-score-side team-score-away">
+                                    <strong>{{ $match->awayTeam->code }}</strong>
+                                    @if($match->awayTeam->logo_url)
+                                        <img src="{{ $match->awayTeam->logo_url }}" alt="Escut del {{ $match->awayTeam->name }}" loading="lazy" decoding="async">
+                                    @endif
+                                </span>
                             </div>
                             <div class="match-foot">
                                 <span>{{ $match->localTeam->name }} - {{ $match->awayTeam->name }}</span>
@@ -39,7 +49,7 @@
                                 </span>
                             </div>
                             @php
-                                $matchEvents = $match->events->whereIn('type', ['goal', 'yellow_card', 'red_card']);
+                                $matchEvents = $match->events->whereIn('type', ['goal', 'penalty_missed', 'yellow_card', 'red_card']);
                             @endphp
                             @if($matchEvents->isNotEmpty())
                                 <ul class="match-events">
@@ -72,7 +82,14 @@
                     @foreach($teamStats as $index => $stats)
                         <tr>
                             <td>{{ $index + 1 }}</td>
-                            <td><strong>{{ $stats['team']->name }}</strong></td>
+                            <td>
+                                <span class="standings-team">
+                                    @if($stats['team']->logo_url)
+                                        <img src="{{ $stats['team']->logo_url }}" alt="Escut del {{ $stats['team']->name }}" loading="lazy" decoding="async">
+                                    @endif
+                                    <strong>{{ $stats['team']->name }}</strong>
+                                </span>
+                            </td>
                             <td>{{ $stats['played'] }}</td>
                             <td>{{ $stats['wins'] }}</td>
                             <td>{{ $stats['draws'] }}</td>

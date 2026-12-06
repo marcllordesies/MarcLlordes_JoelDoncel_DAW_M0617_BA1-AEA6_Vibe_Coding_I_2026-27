@@ -23,10 +23,14 @@ class FootballMatch extends Model
         'minute',
         'local_goals',
         'away_goals',
+        'lineups',
+        'statistics',
     ];
 
     protected $casts = [
         'start_at' => 'datetime',
+        'lineups' => 'array',
+        'statistics' => 'array',
     ];
 
     public function league(): BelongsTo
