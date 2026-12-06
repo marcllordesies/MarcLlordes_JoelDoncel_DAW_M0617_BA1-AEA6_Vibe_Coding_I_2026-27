@@ -1,252 +1,244 @@
-# Disseny del Sistema: MergeYGol
+# Disseny del sistema: MergeYGol
 
 ## 1. Introducció
-MergeYGol és una aplicació web de seguiment de futbol inspirada en plataformes de telemetria esportiva com Sofascore. L'objectiu del sistema és oferir una visió ràpida i clara de partits, resultats, classificacions i estadístiques, amb una capa d'interacció comunitària basada en prediccions i comentaris.
 
-La solució es basa en Laravel com a framework principal, Blade i Tailwind per a la interfície, i MySQL com a base de dades relacional. El disseny busca una arquitectura simple, escalable i fàcil de mantenir, separant la lògica de negoci, la capa de presentació i la persistència de dades.
+MergeYGol és una aplicació web de seguiment de futbol. Permet consultar partits agrupats per jornada, resultats, alineacions, estadístiques disponibles i esdeveniments. Els usuaris autenticats poden votar i comentar; els administradors poden registrar esdeveniments als partits.
 
----
+L'aplicació es basa en Laravel i segueix el patró MVC. La configuració local predeterminada utilitza SQLite, amb dades relacionals gestionades per Eloquent.
 
 ## 2. Arquitectura
 
 ### 2.1. Capa de presentació
-- Frontend amb Blade + Tailwind CSS.
-- Vistes responsives per a mòbil i escriptori.
-- Components reutilitzables per a la jornada, classificació, detall del partit i formularis d'administració.
+
+- Les vistes Blade de `resources/views/` renderitzen la pàgina inicial, el detall del partit i els formularis d'autenticació i interacció.
+- Els estils CSS s'inclouen a les vistes. `package.json` declara Vite 8 i Tailwind CSS 4; `vite.config.js` apunta a `resources/css/app.css` i `resources/js/app.js`, que actualment no són al repositori.
+- La interfície incorpora regles CSS per adaptar-se a diferents amplades de pantalla.
 
 ### 2.2. Capa d'aplicació
-- Arquitectura MVC de Laravel.
-- Models per a les entitats del sistema.
-- Controllers per a la lògica de cada funcionalitat.
-- Routes per a l'accés públic i protegit.
-- Middleware i policies per controlar permisos i autenticació.
+
+- `routes/web.php` declara les rutes HTTP i associa cada ruta amb una acció de controlador.
+- `app/Http/Controllers/` conté els controladors de la pàgina inicial, partits, autenticació, prediccions, comentaris i registre d'esdeveniments.
+- `app/Http/Middleware/EnsureAdmin.php` comprova el camp `is_admin` a la ruta administrativa.
+- `app/Models/` conté els models Eloquent i les relacions amb les taules.
+- `bootstrap/app.php` registra l'àlies `admin` del middleware.
 
 ### 2.3. Capa de persistència
-- MySQL com a base de dades relacional.
-- Eloquent per gestionar relacions entre entitats.
-- Validació a nivell de model i controlador.
+
+- `database/migrations/` defineix l'esquema relacional; `database/seeders/` carrega les dades de demostració i de LaLiga.
+- `.env.example` configura SQLite com a connexió local predeterminada.
+- Eloquent gestiona les claus foranes i les relacions. Les alineacions i estadístiques específiques d'un partit s'emmagatzemen en camps JSON de `matches`.
+- La classificació no es desa en una taula pròpia: `HomeController` la calcula a partir dels partits finalitzats.
 
 ### 2.4. Seguretat
-- Autenticació de Laravel.
-- Contrasenyes protegides amb bcrypt.
-- Accés restringit per rols i middleware d'administració.
 
----
+- L'autenticació de Laravel gestiona les sessions i les credencials; el model `User` aplica el càsting `hashed` a les contrasenyes.
+- El camp booleà `is_admin`, fals per defecte, diferencia els comptes administratius dels comptes ordinaris.
+- Els middleware `guest`, `auth` i `admin` restringeixen l'accés a les rutes segons la sessió i els permisos.
+- Els formularis web incorporen protecció CSRF.
+
+### 2.5. Estructura del projecte
+
+```text
+mergeygol-app/
+├── app/
+│   ├── Http/Controllers/
+│   ├── Http/Middleware/
+│   └── Models/
+├── bootstrap/
+├── database/
+│   ├── migrations/
+│   └── seeders/
+├── public/
+├── resources/views/
+├── routes/web.php
+└── tests/
+    ├── Feature/
+    └── Unit/
+```
 
 ## 3. Diagrama d'arquitectura
 
 ```mermaid
 flowchart LR
-    U[Usuari / Visitant / Admin] --> FE[Frontend Blade + Tailwind]
-    FE --> API[Routes + Controllers Laravel]
-    API --> AUTH[Auth + Middleware + Policies]
-    API --> BLL[Lògica de negoci]
-    BLL --> ORM[Eloquent ORM]
-    ORM --> DB[(MySQL)]
+    U[Convidat o usuari autenticat] --> V[Vistes Blade]
+    V --> R[Rutes web.php]
+    R --> MW[Middleware guest auth admin]
+    MW --> C[Controladors Laravel]
+    C --> E[Eloquent i models]
+    E --> DB[(SQLite local)]
+    C --> V
 ```
 
----
+## 4. Diagrama entitat-relació
 
-## 4. Diagrama E-R
+El diagrama representa les entitats de domini i les claus foranes definides a les migracions. Les taules d'infraestructura de Laravel, com sessions, cache i cues, no s'hi inclouen.
 
 ```mermaid
 erDiagram
-    USER {
-        bigint id PK
-        string username
-        string email
-        string password
-        boolean is_admin
-    }
-
-    LEAGUE {
+    USERS {
         bigint id PK
         string name
+        string email UK
+        string password
+        boolean is_admin
+        timestamp email_verified_at
+        string remember_token
+        timestamp created_at
+        timestamp updated_at
     }
 
-    TEAM {
+    LEAGUES {
+        bigint id PK
+        string name UK
+        timestamp created_at
+        timestamp updated_at
+    }
+
+    TEAMS {
         bigint id PK
         bigint league_id FK
         string name
+        string code
         string stadium
+        string logo_url
+        timestamp created_at
+        timestamp updated_at
     }
 
-    PLAYER {
+    PLAYERS {
         bigint id PK
         bigint team_id FK
         string name
         string position
-        integer dorsal
+        smallint dorsal
+        integer goals
+        integer assists
+        integer yellow_cards
+        integer red_cards
+        timestamp created_at
+        timestamp updated_at
     }
 
-    MATCH {
+    MATCHES {
         bigint id PK
         bigint league_id FK
         bigint local_team_id FK
         bigint away_team_id FK
+        smallint matchday
         string status
-        integer local_goals
-        integer away_goals
+        timestamp start_at
+        smallint minute
+        smallint local_goals
+        smallint away_goals
+        json lineups
+        json statistics
+        timestamp created_at
+        timestamp updated_at
     }
 
-    EVENT {
+    EVENTS {
         bigint id PK
         bigint match_id FK
         bigint team_id FK
         bigint player_id FK
         bigint related_player_id FK
         string type
-        integer minute
+        boolean is_penalty
+        boolean is_own_goal
+        smallint minute
+        string minute_label
         string description
+        timestamp created_at
+        timestamp updated_at
     }
 
-    PREDICTION {
+    PREDICTIONS {
         bigint id PK
         bigint user_id FK
         bigint match_id FK
         string choice
+        timestamp created_at
+        timestamp updated_at
     }
 
-    COMMENT {
+    COMMENTS {
         bigint id PK
         bigint user_id FK
         bigint match_id FK
         text content
+        timestamp created_at
+        timestamp updated_at
     }
 
-    STANDINGS {
-        bigint id PK
-        bigint league_id FK
-        bigint team_id FK
-        integer points
-        integer played
-        integer wins
-        integer draws
-        integer losses
-        integer gf
-        integer ga
-    }
-
-    USER ||--o{ PREDICTION : realitza
-    USER ||--o{ COMMENT : escriu
-    LEAGUE ||--o{ TEAM : conté
-    LEAGUE ||--o{ MATCH : organitza
-    TEAM ||--o{ PLAYER : té
-    TEAM ||--o{ EVENT : genera
-    TEAM ||--o{ STANDINGS : apareix
-    MATCH ||--o{ EVENT : registra
-    MATCH ||--o{ PREDICTION : rep
-    MATCH ||--o{ COMMENT : té
+    LEAGUES ||--o{ TEAMS : agrupa
+    LEAGUES ||--o{ MATCHES : organitza
+    TEAMS o|--o{ PLAYERS : adscriu
+    TEAMS ||--o{ MATCHES : local
+    TEAMS ||--o{ MATCHES : visitant
+    MATCHES ||--o{ EVENTS : registra
+    TEAMS ||--o{ EVENTS : implica
+    PLAYERS o|--o{ EVENTS : jugador
+    PLAYERS o|--o{ EVENTS : relacionat
+    USERS ||--o{ PREDICTIONS : realitza
+    MATCHES ||--o{ PREDICTIONS : rep
+    USERS ||--o{ COMMENTS : escriu
+    MATCHES ||--o{ COMMENTS : conte
 ```
 
----
+## 5. Diccionari de dades
 
-## 5. Entitats principals
+| Taula | Camps i regles principals |
+|---|---|
+| `users` | `id`; `name`; `email` únic; `password`; `is_admin` booleà amb valor inicial fals; `email_verified_at` nullable; `remember_token`; `created_at`; `updated_at`. |
+| `leagues` | `id`; `name` únic; timestamps. |
+| `teams` | `id`; `league_id` FK; `name`; `code` nullable; `stadium` nullable; `logo_url` nullable; timestamps. `name` és únic dins de la lliga. |
+| `players` | `id`; `team_id` FK nullable; `name`; `position` nullable; `dorsal` nullable; `goals`, `assists`, `yellow_cards` i `red_cards` amb valor inicial 0; timestamps. Si s'elimina l'equip, `team_id` passa a `null`. |
+| `matches` | `id`; `league_id`, `local_team_id` i `away_team_id` FK; `matchday` nullable; `status` (`scheduled`, `live` o `finished`); `start_at` nullable; `minute`, `local_goals` i `away_goals`; `lineups` i `statistics` JSON nullable; timestamps. |
+| `events` | `id`; `match_id` i `team_id` FK; `player_id` i `related_player_id` FK nullable; `type`; `is_penalty` i `is_own_goal` booleans amb valor inicial fals; `minute`; `minute_label` i `description` nullable; timestamps. |
+| `predictions` | `id`; `user_id` i `match_id` FK; `choice` amb els valors `1`, `X` o `2`; timestamps. La parella `user_id` + `match_id` és única. |
+| `comments` | `id`; `user_id` i `match_id` FK; `content`; timestamps. |
 
-### 5.1. Usuari
-- Gestiona l'autenticació i el perfil de cada compte.
-- Pot ser visitant, usuari registrat o administrador.
-
-### 5.2. Lliga
-- Representa una competició.
-- Agrupa equips i partits.
-
-### 5.3. Equip
-- Entitat principal del sistema.
-- Conté dades bàsiques i es relaciona amb jugadors i classificació.
-
-### 5.4. Jugador
-- Guarda les dades de cada futbolista.
-- Pot formar part de l'alineació i participar en esdeveniments.
-
-### 5.5. Partit
-- Defineix l'enfrontament entre dos equips.
-- Inclou estat, marcador i data/hora.
-
-### 5.6. Esdeveniment
-- Registra accions com gols, assistències, targetes, tirs al pal, corners, faltes, remats, fora de joc o canvis de jugador.
-- És la base de la cronologia del partit i també del càlcul d'estadístiques.
-- Cada esdeveniment inclou minut, equip, jugador principal, jugador relacionat (si aplica) i descripció, per permetre una telemetria més rica i precisa.
-
-### 5.7. Predicció
-- L'usuari pot votar 1X2 per un partit.
-- Es limita a un vot per usuari i partit.
-
-### 5.8. Comentari
-- Permet debatre i comentar el partit en directe.
-- Lligat a usuari i partit.
-
-### 5.9. Classificació
-- Calcula punts i posicions dels equips.
-- Es recalcula en finalitzar el partit.
-
----
+Les claus foranes defineixen les accions d'eliminació en cascada o de nul·labilitat de cada relació. No hi ha una taula `standings`: els punts i les estadístiques de classificació es calculen des dels partits finalitzats.
 
 ## 6. Fluxos principals
 
-### 6.1. Consulta de jornada
-1. L'usuari accedeix a la pàgina principal.
-2. El sistema mostra els partits del dia agrupats per competició.
-3. Es presenta l'estat del partit, l'equip local, l'escut, el resultat i el minut.
+### 6.1. Consulta
 
-### 6.2. Detall d'un partit
-1. L'usuari entra a la fitxa del partit.
-2. Es carrega alineació, timeline i estadístiques.
-3. Es mostren comentaris i prediccions de la comunitat.
+`HomeController` obté els partits i les dades associades, els agrupa per jornada i calcula la classificació a partir dels partits finalitzats. `MatchController` prepara el detall del partit amb alineacions, estadístiques, timeline, comentaris i percentatges de predicció.
 
-### 6.3. Votació 1X2
-1. L'usuari autenticat selecciona 1, X o 2.
-2. El backend valida la restricció d'un únic vot.
-3. Es guarda la predicció i es recalculen els percentatges.
+### 6.2. Autenticació i comunitat
 
-### 6.4. Gestió administrativa
-1. L'admin gestiona equips, jugadors i partits.
-2. Pot registrar esdeveniments durant el partit.
-3. En finalitzar-lo, recalcula la taula de classificació.
+`AuthController` gestiona el registre, l'inici i el tancament de sessió. `PredictionController` desa o actualitza la predicció de l'usuari per partit. `CommentController` valida i publica el comentari associat al partit i a l'usuari autenticat.
 
----
+### 6.3. Registre d'esdeveniments
 
-## 7. Documentació bàsica de l'API
+El middleware `admin` protegeix la ruta d'esdeveniments. `MatchEventController` valida l'equip, el jugador, el tipus i el minut; quan es registra un gol, incrementa el marcador i els comptadors de jugador que corresponguin.
 
-### 7.1. Convenis
-- Base URL: /api
-- Format de resposta: JSON
-- Codis HTTP principals: 200, 201, 400, 401, 403, 404
+## 7. Rutes i endpoints web
 
-### 7.2. Endpoints principals
+Les rutes següents són les declarades a `routes/web.php`. L'aplicació no defineix una API REST.
 
-#### Públics
-- GET /api/matches
-- GET /api/matches/{id}
-- GET /api/teams/{id}
-- GET /api/standings/{league_id}
+| Mètode HTTP | URI | Controlador | Rol requerit | Descripció |
+|---|---|---|---|---|
+| GET | `/` | `HomeController@index` | Públic | Mostra jornades, partits, classificació i estadístiques generals. |
+| GET | `/matches/{match}` | `MatchController@show` | Públic | Mostra el detall d'un partit. |
+| GET | `/login` | `AuthController@createLogin` | Convidat (`guest`) | Mostra el formulari d'inici de sessió. |
+| POST | `/login` | `AuthController@login` | Convidat (`guest`), amb límit de 6 peticions per minut | Valida credencials i inicia la sessió. |
+| GET | `/register` | `AuthController@createRegistration` | Convidat (`guest`) | Mostra el formulari de registre. |
+| POST | `/register` | `AuthController@register` | Convidat (`guest`) | Valida i crea un compte d'usuari estàndard. |
+| POST | `/logout` | `AuthController@logout` | Usuari autenticat (`auth`) | Tanca i invalida la sessió. |
+| POST | `/matches/{match}/predict` | `PredictionController@store` | Usuari autenticat (`auth`) | Desa o actualitza la predicció 1X2. |
+| POST | `/matches/{match}/comments` | `CommentController@store` | Usuari autenticat (`auth`) | Publica un comentari al partit. |
+| POST | `/admin/matches/{match}/events` | `Admin\MatchEventController@store` | Administrador (`auth` + `admin`) | Registra un esdeveniment del partit. |
 
-#### Usuari autenticat
-- POST /api/predictions
-- GET /api/predictions/{match_id}
-- POST /api/comments
-- GET /api/comments/{match_id}
+## 8. Decisions de disseny
 
-#### Administrador
-- POST /api/admin/teams
-- PUT /api/admin/teams/{id}
-- POST /api/admin/matches
-- POST /api/admin/matches/{id}/events
-- POST /api/admin/matches/{id}/finish
-
----
-
-## 8. Decisió de disseny
-- Es mantenen relacions 1:N i N:N segons la naturalesa de cada entitat.
-- La classificació i les estadístiques es calculen al backend per evitar inconsistències.
-- Els esdeveniments es guarden en una taula independent per reconstruir la cronologia del partit i suportar múltiples tipus d'acció.
-- El model d'esdeveniments s'ha de dissenyar com a taula genèrica amb camp `type`, `minute`, `team_id`, `player_id`, `related_player_id` i `description`, per permetre ampliar ràpidament el repertori d'accions sense alteracions massives del model.
-- Les accions d'escriptura es restringeixen per rol.
-- Es contemplen els casos d'esdeveniments amb impacte estadístic directe (gol, assistència, tir al pal, targeta) i els que només informen la cronologia del partit (corner, falta, fora de joc, canvi).
-
----
+- L'aplicació utilitza rutes web i vistes Blade; no pressuposa endpoints JSON ni operacions CRUD que no existeixen.
+- Les relacions entre lliga, equips, partits, jugadors, esdeveniments, prediccions i comentaris es defineixen amb claus foranes i Eloquent.
+- Les alineacions i estadístiques específiques del partit es desen com a JSON a `matches`; els totals per jugador es desen a `players`.
+- La classificació es calcula a partir dels partits finalitzats a cada petició de la pàgina inicial; no hi ha una taula persistent de classificació.
+- `is_admin` diferencia els comptes administratius dels comptes registrats ordinaris.
 
 ## 9. Conclusió
-MergeYGol es planteja com una aplicació web de seguiment esportiu amb una estructura clara i modular. La combinació de Laravel, MySQL i Blade/Tailwind permet gestionar eficientment la consulta de dades, la interacció dels usuaris i la gestió administrativa, oferint un sistema coherent i ampliable per a futures funcionalitats.
 
-
+MergeYGol segueix una arquitectura MVC de Laravel que separa les vistes, les rutes, els controladors i els models. Aquest disseny cobreix les funcions actuals de consulta de partits, prediccions, comentaris i registre administratiu d'esdeveniments, amb SQLite com a configuració local predeterminada.

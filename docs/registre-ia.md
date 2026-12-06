@@ -123,3 +123,39 @@ Es van unificar els àlies de Raphinha i Lamine Yamal perquè no apareguessin co
 - La prova del seeder i alias passa (1 prova, 6 assercions) i les proves de partits passen (6 proves, 78 assercions).
 - En executar tota la suite, 8 de 9 proves passen. `ExampleTest` falla perquè la base de dades de prova no té la taula `matches` (`no such table: matches`); no s'ha modificat aquest test ni la seva configuració com a part d'aquestes tasques.
 - Després d'afegir prediccions, comentaris i autenticació, les proves enfocades de comunitat i partits passen (9 proves, 116 assercions), i Pint passa.
+
+## Documentació i validació final
+
+### `docs/04-installacio.md`
+
+- Es va auditar la guia contra el remot, els fitxers de dependències, `.env.example` i la configuració de Laravel i Vite. Es van substituir els exemples genèrics de Docker, Sail, MySQL i URL de repositori per les instruccions reals del projecte, amb SQLite i l'adreça local corresponent; també es va documentar que falten les entrades CSS i JavaScript configurades per a Vite.
+- La pàgina local es va comprovar amb resposta HTTP 200; la compilació Vite va confirmar l'absència de `resources/css/app.css` i `resources/js/app.js`.
+
+### `docs/05-manual-usuari.md`
+
+- Es va redactar la guia a partir de les rutes, vistes, controladors i middleware reals, diferenciant convidat, usuari registrat i administrador, i excloent funcions de perfil que no existeixen.
+- Es van generar amb Playwright deu captures reals a `docs/img/manual/`, es van comprovar els fitxers i es van substituir tots els marcadors de captura pendents pels enllaços a les imatges.
+
+### `docs/06-proves.md` i `tests/Feature/ExampleTest.php`
+
+- Es va documentar PHPUnit, els cinc fitxers de proves existents i un Golden Test manual pendent. La primera execució va revelar que `ExampleTest` consultava `/` sense preparar l'esquema SQLite en memòria.
+- Es va activar `RefreshDatabase` a `tests/Feature/ExampleTest.php`; no va caldre carregar dades demo perquè la pàgina inicial respon amb la base migrada encara que no tingui partits.
+
+### Estat actual
+
+- Després de la correcció, `composer test` passa: 12 proves, 12 aprovades i 124 assercions. Aquest resultat actual substitueix els resultats anteriors descrits a l'apartat de validació del desenvolupament.
+
+### `CHANGELOG.md`
+
+- Es va redactar l'historial de versions `v0.1.0` i `v1.0.0` a partir de `git log --oneline --reverse` i dels canvis locals, separant els primers lliuraments del MVP del tancament funcional i documental.
+- Es van contrastar les funcionalitats i els canvis pendents amb els commits i `git status` abans d'incloure'ls al registre.
+
+### `README.md`
+
+- Es va renovar el README principal amb la descripció de MergeYGol, l'stack, l'inici ràpid, els enllaços a la documentació i els autors detectats amb Git.
+- Es van reutilitzar tres captures existents i es van comprovar les rutes de les imatges i tots els enllaços interns; també es va indicar que no hi ha URL pública de desplegament configurada.
+
+### Revisió final i auditoria del repositori
+
+- Es van revisar `docs/01-proposta.md`, `docs/02-requisits.md` i `docs/03-disseny.md` contra les funcionalitats implementades, les migracions, els models i les rutes; es van completar els apartats pendents i es van retirar les promeses d'API, CRUD i telemetria que no corresponen a l'aplicació.
+- Es van comprovar els enllaços interns, les deu captures, els rols, les instruccions locals i l'estat del desplegament als fitxers Markdown. `composer test` va finalitzar amb 12 proves aprovades i 124 assercions; la base SQLite local es va excloure del versionat.

@@ -1,98 +1,116 @@
-# Requisits del Sistema: MergeYGol
+# Requisits del sistema: MergeYGol
 
 **Autors:** Marc Llordes i Joel Doncel  
-**Referència de Disseny:** Sofascore MVP Concept
+**Referència de disseny:** concepte MVP inspirat en Sofascore
 
 ---
 
-## 1. Rols d'Usuari
+## 1. Rols d'usuari
 
-### A. Usuari Visitant / Aficionat (no autenticat)
-*   **Definició:** Usuari anònim que realitza consultes de lectura a la plataforma.
-*   **Permisos:** Té accés lliure a llistats de jornades, fitxes de partits, taules de classificació i rànquings estadístics de jugadors o equips sense necessitat d'autenticació.
+### A. Convidat
 
-### B. Usuari Registrat (Aficionat amb compte)
-*   **Definició:** Usuari autenticat mitjançant credencials d'accés nates de l'aplicació.
-*   **Permisos:** Manté tots els privilegis de lectura del visitant i hi afegeix capes d'interacció amb la base de dades (sistema de predicció 1X2 per partit i inserció de comentaris).
+Usuari sense sessió iniciada. Pot consultar la pàgina inicial, els partits, les classificacions i les estadístiques, però no pot votar ni publicar comentaris.
 
-### C. Administrador de la Plataforma (Admin)
-*   **Definició:** Usuari privilegiat amb accés exclusiu al panell de control de gestió (*Backend*).
-*   **Permisos:** Encarregat del manteniment del catàleg d'entitats (CRUD de lligues, equips, jugadors) i de la simulació de la telemetria en directe (generació d'esdeveniments minut a minut i finalització de partits).
+### B. Usuari registrat
 
----
+Compte autenticat amb `is_admin=false`. Pot fer les consultes de convidat, enviar i canviar una predicció per partit i publicar comentaris.
 
-## 2. Històries d'Usuari i Criteris d'Acceptació
+### C. Administrador
 
-### Rol: Usuari Visitant
+Compte autenticat amb `is_admin=true`. Pot fer les accions d'un usuari registrat i, a més, registrar esdeveniments des del detall d'un partit. No hi ha cap panell per gestionar lligues, equips, jugadors o usuaris.
 
-#### H01: Pàgina d'Inici i Quadre de Comandaments de la Jornada
-*   **Descripció:** Com a aficionat, vull veure un llistat cronològic de tots els partits programats per a la data actual, agrupats jeràrquicament per competició, per conèixer l'estat global de la jornada.
-*   **Criteris d'acceptació:**
-    *   La interfície ha de segmentar clarament els partits segons tres estats exclusius: *No començat* (mostra l'hora d'inici), *En joc* (mostra el minut actual i un indicador visual intermitent de "Directe") i *Finalitzat* (mostra el resultat definitiu).
-    *   Cada línia d'esdeveniment ha d'incloc el nom dels dos equips, els seus respectius escuts o logotips, i el marcador parcial/final en temps real.
+## 2. Històries d'usuari i criteris d'acceptació
 
-#### H02: Vista de Detall de Partit i Cronologia d'Esdeveniments
-*   **Descripció:** Com a aficionat, vull accedir a la fitxa singular d'un partit per inspeccionar-ne el full d'alineacions i la línia de temps detallada de les accions registrades.
-*   **Criteris d'acceptació:**
-    *   **Alineacions:** S'ha de llistar la plantilla titular i la posició dels jugadors de cada equip assignats a aquest partit.
-    *   **Línia de temps (Timeline):** Eix vertical cronològic que renderitza icones específiques segons l'esdeveniment: pilota per a *Gol* (indicant autor i assistent), targeta groga/vermella per a *Sanció*, i una fusta/pal per a *Tir al pal*.
+### H01. Consulta de jornades
 
-#### H03: Taula de Classificació Dinàmica i Estadístiques d'Equip
-*   **Descripció:** Com a aficionat, vull consultar la taula de posicions de la lliga i les mètriques col·lectives per analitzar el rendiment global dels equips de la competició.
-*   **Criteris d'acceptació:**
-    *   La taula de classificació ha de calcular i ordenar de manera automatitzada els equips en base a les següents columnes estàndard: *Posició, Equip, Punts, Partits Jugats (PJ), Victòries (V), Empats (E), Derrotes (D), Gols a Favor (GF), Gols Encaixats (GC)* i *Diferència de Gols (DG)*.
-    *   **Mètriques Avançades d'Equip:** Dins del perfil o vista de l'equip, s'ha de mostrar un acumulador històric de la temporada de: *Total de tirs al pal*, *Mitjana de gols per partit*, i *Targetes acumulades*.
+**Com a convidat, vull consultar els partits agrupats per jornada per conèixer-ne els horaris, els estats i els resultats.**
 
-#### H04: Rànquings i Líders Estadístics de Jugadors
-*   **Descripció:** Com a aficionat, vull veure taules de líders individuals dins de la lliga per identificar quins són els jugadors amb millor rendiment.
-*   **Criteris d'acceptació:**
-    *   L'aplicació ha d'oferir un rànquing o taula completa de **Màxims Golejadors** (ordenat per gols totals) i **Màxims Assistents** (ordenat per assistències totals).
-    *   En cas d'empat en la mètrica principal, el sistema utilitzarà com a criteri secundari de desempat el jugador que hagi acumulat menys targetes vermelles.
+**Criteris d'acceptació:**
 
----
+- La pàgina inicial agrupa els partits per jornada i mostra equips, data/hora si està disponible, marcador i estat («No iniciat», «En joc» o «Finalitzat»).
+- Cada jornada es pot desplegar per consultar-ne els partits.
+- Si no hi ha partits disponibles, es mostra l'estat buit corresponent.
 
-### Rol: Usuari Registrat
+### H02. Detall d'un partit
 
-#### H05: Autenticació Segura i Gestió de Sessió
-*   **Descripció:** Com a aficionat, vull disposar d'un formulari de registre i entrada per obtenir una identitat digital persistent dins de la plataforma.
-*   **Criteris d'acceptació:**
-    *   El formulari de registre requerirà: *Nom d'usuari (únic), Correu electrònic (vàlid i únic)* i *Contrasenya* (encriptada forçosament mitjançant mecanismes natius de Laravel com Bcrypt).
-    *   Es farà ús del sistema de control d'autenticació natiu per protegir les rutes i accions de creació de dades en l'entorn client.
+**Com a convidat, vull obrir el detall d'un partit per consultar-ne la informació esportiva i les interaccions de la comunitat.**
 
-#### H06: Mòdul de Prediccions de la Comunitat (Votació 1X2)
-*   **Descripció:** Com a usuari registrat, vull emetre el meu vot sobre el resultat esperat d'un partit abans o durant el transcurs d'aquest, per contrastar-ho amb la comunitat.
-*   **Criteris d'acceptació:**
-    *   Els botons de votació (*Guanya Local (1) / Empat (X) / Guanya Visitant (2)*) només seran interactius si la sessió de l'usuari està activa.
-    *   La base de dades ha de validar que existeix una restricció d'**un únic vot per usuari i partit** (clau composta o validació estricta en controlador).
-    *   Un cop l'usuari fa clic i registra el seu vot, els botons s'oculten i es mostra un gràfic de percentatges lògics calculats dinàmicament (Exemple: `(Vots Local / Vots Totals) * 100`).
+**Criteris d'acceptació:**
 
-#### H07: Fòrum de Debat i Comentaris en Directe
-*   **Descripció:** Com a usuari registrat, vull publicar comentaris dins del fil actiu d'un partit per interactuar directament amb la resta d'aficionats.
-*   **Criteris d'acceptació:**
-    *   La secció de comentaris bloquejarà la capsa de text als visitants, mostrant un avís indicant que cal iniciar sessió per poder participar.
-    *   Cada comentari s'ha d'inserir lligat a l'ID del partit i l'ID de l'usuari, renderitzant el *Nom d'usuari*, el contingut del text i el *timestamp* en format humà ("Fa 3 minuts").
-    *   L'ordre de visualització predeterminat serà cronològic descendent (els comentaris més recents primer).
+- El detall pot mostrar el marcador, l'estat, les estadístiques del partit quan n'hi ha, l'alineació quan s'ha publicat, la timeline i els comentaris.
+- La timeline ordena els esdeveniments per minut i mostra els tipus presents a les dades, com ara gols, penals fallats, targetes i substitucions.
+- La pàgina mostra percentatges agregats de prediccions. Als convidats se'ls ofereix iniciar sessió o registrar-se per votar o comentar.
 
----
+### H03. Classificació i estadístiques generals
 
-### Rol: Administrador
+**Com a convidat, vull consultar la classificació dels equips i les estadístiques dels jugadors per seguir-ne el rendiment.**
 
-#### H08: Accés Protegit al Panell de Gestió (Middleware)
-*   **Descripció:** Com a administrador, vull tenir una passarel·la d'accés tancada que impedeixi l'entrada de qualsevol usuari que no disposi de permisos d'administració.
-*   **Criteris d'acceptació:**
-    *   L'accés a les rutes de gestió del backend de MergeYGol estarà controlat de manera estricta per un *Middleware* de Laravel que comprovi el camp o rol del model d'usuari (`is_admin == true`).
-    *   Qualsevol intent d'accés no autoritzat retornarà un codi d'error HTTP 403 Forbidden o redirigirà a la pàgina d'inici pública de l'aplicació.
+**Criteris d'acceptació:**
 
-#### H09: Manteniment Base d'Entitats Esportives (CRUD Complet)
-*   **Descripció:** Com a administrador, vull disposar d'interfícies netes per crear, llegir, modificar o eliminar els registres estructurals del sistema.
-*   **Criteris d'acceptació:**
-    *   **Equips:** Formulari per introduir el nom oficial de l'entitat, el seu estadi i el logo de l'escut.
-    *   **Jugadors:** Formulari per assignar *Nom, Dorsal, Posició al camp (Porter, Defensa, Migcampista, Davanter)* i la relació nullable (*Foreign Key*) ja que poden haver-hi jugadors sense equip.
-    *   **Partits:** Selector per escollir un equip local, un equip visitant (validant que no siguin el mateix), data, hora i definició de l'estat inicial (*No començat*).
+- La classificació utilitza els partits amb estat `finished` i mostra posició, equip, partits jugats, victòries, empats, derrotes, gols a favor, gols en contra, diferència de gols i punts.
+- Els equips s'ordenen per punts, diferència de gols i gols a favor; en cas d'empat en aquests criteris, s'ordenen pel nom.
+- Les estadístiques generals dels jugadors mostren equip, posició, gols, assistències i targetes grogues i vermelles.
+- La classificació es calcula a la pàgina inicial; no hi ha una taula o ruta independent de classificació.
 
-#### H10: Telemetria en Directe i Actualització de Transaccions de Dades
-*   **Descripció:** Com a administrador, vull un tauler de control operatiu de partit per introduir accions en temps real que actualitzin els marcadors i l'històric estadístic.
-*   **Criteris d'acceptació:**
-    *   El tauler oferirà un formulari per registrar un esdeveniment. L'admin indicarà el *Minut*, el *Tipus d'acció* (Gol, Assistència, Targeta Groga, Targeta Vermella, Tir al pal, Corner, Falta comesa, Remat (Bloquejat, fora o a porteria) ) i el *Jugador implicat* d'una llista desplegable filtrada automàticament pels membres d'aquell equip.
-    *   Si l'esdeveniment és un **Gol**, el sistema de backend sumarà immediatament +1 al marcador de l'equip corresponent i sumarà +1 al caseller individual de gols del jugador escollit. El mateix procediment s'aplicarà per a les assistències i els tirs al pal col·lectius.
-    *   **Canvi d'estat a Finalitzat:** En prémer el botó "Finalitzar Partit", el backend realitzarà una transacció a la base de dades per reajustar la taula de classificació: assignarà +3 punts al guanyador (o +1 a cadascun en cas d'empat), recalcularà els gols a favor/encaixats de les dues entitats i tancarà el partit per a noves modificacions o votacions.
+### H04. Registre i autenticació
+
+**Com a visitant, vull crear un compte i iniciar sessió per poder participar en les prediccions i els comentaris.**
+
+**Criteris d'acceptació:**
+
+- El registre exigeix nom (màxim 255 caràcters), correu electrònic vàlid i únic, contrasenya d'almenys 8 caràcters i confirmació coincident.
+- Després del registre, la sessió s'inicia automàticament i el compte rep `is_admin=false`; el formulari públic no permet assignar privilegis d'administrador.
+- L'inici de sessió valida correu i contrasenya, permet «Mantén la sessió iniciada» i limita les peticions a 6 per minut.
+- El tancament de sessió invalida la sessió actual i torna a la pàgina inicial.
+
+### H05. Predicció 1X2
+
+**Com a usuari registrat, vull votar el resultat d'un partit i poder corregir el meu vot per comparar-lo amb les prediccions de la comunitat.**
+
+**Criteris d'acceptació:**
+
+- Només els usuaris autenticats poden enviar una predicció; les opcions vàlides són `1`, `X` i `2` (local, empat o visitant).
+- Es desa com a màxim una predicció per usuari i partit. Si l'usuari vota de nou, s'actualitza la predicció existent.
+- La interfície mostra l'opció seleccionada per l'usuari, el nombre de vots i els percentatges agregats.
+- El codi no restringeix la votació segons l'estat del partit.
+
+### H06. Comentaris
+
+**Com a usuari registrat, vull publicar una opinió al detall d'un partit per compartir-la amb la comunitat.**
+
+**Criteris d'acceptació:**
+
+- Només els usuaris autenticats poden publicar comentaris; els convidats veuen els enllaços per iniciar sessió o registrar-se.
+- El text és obligatori, ha de tenir entre 2 i 500 caràcters i es desa associat al partit i a l'usuari.
+- La llista mostra el nom de l'autor, el text i el temps transcorregut des de la publicació; els comentaris més recents apareixen primer.
+- No hi ha opcions per editar o eliminar comentaris a la interfície.
+
+### H07. Autorització d'administrador
+
+**Com a administrador, vull que les accions administratives quedin restringides al meu compte per evitar escriptures no autoritzades.**
+
+**Criteris d'acceptació:**
+
+- La ruta administrativa exigeix autenticació i el middleware `admin` comprova `is_admin`.
+- Un usuari no autenticat no supera el middleware `auth`; un usuari autenticat sense `is_admin` rep una resposta HTTP 403.
+- La ruta administrativa disponible registra esdeveniments en partits; no hi ha un panell general ni operacions CRUD per a lligues, equips, jugadors o partits.
+
+### H08. Registre d'esdeveniments de partit
+
+**Com a administrador, vull afegir un esdeveniment al detall d'un partit per actualitzar-ne la cronologia i les dades associades.**
+
+**Criteris d'acceptació:**
+
+- Els tipus que permet el formulari són gol, penal fallat, targeta groga i targeta vermella; el minut ha de ser un enter entre 1 i 130.
+- L'equip ha de ser el local o el visitant del partit. El jugador seleccionat ha de pertànyer a l'equip corresponent.
+- En un gol es poden indicar penal, autogol i un jugador assistent diferent del golejador; aquests camps no s'apliquen a la resta de tipus.
+- Un gol incrementa el marcador de l'equip indicat; també actualitza els gols i, si escau, les assistències del jugador. Les targetes actualitzen el comptador corresponent. Un penal fallat no incrementa el marcador.
+- El nou esdeveniment apareix a la timeline i la resposta confirma «Esdeveniment registrat.».
+
+## 3. Requisits no funcionals
+
+- **Seguretat:** Les contrasenyes s'emmagatzemen amb el càsting `hashed` de Laravel; les rutes d'escriptura requereixen els permisos corresponents i els formularis web utilitzen protecció CSRF.
+- **Integritat de dades:** El correu és únic; també ho és la parella usuari-partit de les prediccions. Les claus foranes defineixen les relacions i les accions d'esborrament o nul·labilitat corresponents.
+- **Validació:** Les dades de registre, inici de sessió, votacions, comentaris i esdeveniments es validen abans de desar-se.
+- **Usabilitat:** Les vistes s'adapten a amplades de pantalla diferents i mostren missatges d'error o confirmació als formularis.
+- **Mantenibilitat:** La separació entre rutes, controladors, models i vistes segueix el patró MVC de Laravel.
