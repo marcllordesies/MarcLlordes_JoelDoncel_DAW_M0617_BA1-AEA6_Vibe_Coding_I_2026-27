@@ -35,6 +35,9 @@ class MatchController extends Controller
             'X' => round(($totals['X'] / $votes) * 100),
             '2' => round(($totals['2'] / $votes) * 100),
         ];
+        $userPrediction = auth()->check()
+            ? $match->predictions->firstWhere('user_id', auth()->id())?->choice
+            : null;
         $lineupData = $match->lineups ?? [];
         $lineups = array_filter([
             'home' => $this->prepareLineup($lineupData['home'] ?? null, $match->localTeam, true),
@@ -45,7 +48,7 @@ class MatchController extends Controller
             'match' => $match,
             'lineups' => $lineups,
             'predictionPercentages' => $percentages,
-            'alreadyPredicted' => auth()->check() && $match->predictions->contains('user_id', auth()->id()),
+            'userPrediction' => $userPrediction,
         ]);
     }
 

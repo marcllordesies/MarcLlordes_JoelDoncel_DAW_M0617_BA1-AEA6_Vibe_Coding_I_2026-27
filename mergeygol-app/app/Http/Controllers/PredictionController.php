@@ -25,6 +25,6 @@ class PredictionController extends Controller
             ]
         );
 
-        return back()->with('status', 'Prediccio desada.');
+        return back()->with('status', 'Predicció desada.');
     }
 }

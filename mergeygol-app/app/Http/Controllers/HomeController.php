@@ -19,7 +19,9 @@ class HomeController extends Controller
             'events.team',
             'events.player',
             'events.relatedPlayer',
+            'predictions',
         ])
+            ->withCount('comments')
             ->orderBy('start_at')
             ->get();
 
@@ -115,6 +117,7 @@ class HomeController extends Controller
                     if ($left->assists !== $right->assists) {
                         return $left->assists > $right->assists ? -1 : 1;
                     }
+
                     return strcmp($left->name, $right->name);
                 })
                 ->take(10)

@@ -118,6 +118,21 @@
         .matchday .matches { position:absolute; left:0; right:0; top:calc(100% + 10px); z-index:10; display:grid; gap:10px; max-height:min(65vh,680px); overflow:auto; padding:14px; border:1px solid var(--line); border-radius:16px; background:#f8fbf9; box-shadow:0 18px 40px rgba(18,53,47,.17); }
         .match-card { display:block; padding:15px 18px; border:1px solid var(--line); border-radius:13px; background:white; color:inherit; text-decoration:none; transition:border-color .16s ease, box-shadow .16s ease, transform .16s ease; }
         .match-card:hover { transform:translateY(-2px); border-color:#83c2a0; box-shadow:0 8px 20px rgba(18,53,47,.08); }
+        .match-card-link { display:block; color:inherit; text-decoration:none; }
+        .match-card-link:hover { color:inherit; }
+        .match-card-interactions { display:flex; align-items:flex-end; justify-content:space-between; gap:14px; margin-top:14px; padding-top:12px; border-top:1px solid #edf2ef; }
+        .match-card-prediction { min-width:0; flex:1; }
+        .match-card-prediction-heading { display:flex; align-items:center; justify-content:space-between; gap:10px; color:var(--navy); font-size:12px; }
+        .match-card-prediction-heading span,.prediction-vote-count { color:var(--muted); font-size:11px; }
+        .match-prediction-results,.prediction-results { display:flex; flex-wrap:wrap; gap:7px 13px; margin-top:5px; color:var(--muted); font-size:11px; }
+        .match-prediction-results strong,.prediction-results strong { color:var(--green-dark); }
+        .match-prediction-actions { gap:6px; margin-top:7px; }
+        .match-prediction-actions button { min-width:0; min-height:30px; padding:3px 10px; border-radius:8px; font-size:11px; }
+        .match-prediction-actions button.is-selected,.prediction-actions button.is-selected { border-color:var(--navy); background:var(--navy); color:#fff; }
+        .prediction-current { margin:7px 0 0; color:var(--muted); font-size:12px; }
+        .prediction-login { margin:7px 0 0; font-size:12px; }
+        .match-comments-link { flex:none; padding:6px 9px; border:1px solid var(--line); border-radius:9px; background:var(--soft); color:var(--green-dark); font-size:11px; font-weight:750; text-decoration:none; }
+        .match-comments-link:hover { border-color:#9fcfb2; background:var(--mint); }
         .match-meta,.match-foot { display:flex; justify-content:space-between; gap:16px; color:var(--muted); font-size:12px; }
         .match-meta span:first-child { color:var(--green-dark); font-weight:750; }
         .match-events { margin:12px 0 0; padding:10px 0 0 20px; border-top:1px solid #edf2ef; color:#526861; font-size:13px; line-height:1.6; }
@@ -196,11 +211,38 @@
         .content-panel h2 { margin-top:0; }
         .prediction-actions { display:flex; flex-wrap:wrap; gap:9px; }
         .prediction-actions button { min-width:52px; }
-        .comments-input { display:block; margin-bottom:10px; }
+        .prediction-results { align-items:center; gap:9px 16px; margin-top:14px; padding:10px 12px; border-radius:10px; background:#f2f7f4; font-size:13px; }
+        .comments-heading { display:flex; justify-content:space-between; align-items:center; }
+        .comments-heading h2 { margin-bottom:3px; }
+        .comments-heading p { margin:0; color:var(--muted); font-size:13px; }
+        .comment-form { display:grid; gap:8px; margin-top:16px; padding:16px; border:1px solid #dfece4; border-radius:13px; background:#f7faf8; }
+        .comment-form label { color:var(--navy); font-size:13px; font-weight:800; }
+        .comments-input { display:block; min-height:92px; }
+        .comment-form-footer { display:flex; align-items:center; justify-content:space-between; gap:12px; }
+        .comment-form-footer small { color:var(--muted); }
+        .comment-form-footer button { min-height:36px; padding:6px 12px; font-size:13px; }
+        .form-error { margin:0; color:#b42318; font-size:13px; }
+        .comment-login { margin:12px 0 0; }
         .comment-list { display:grid; gap:10px; margin:14px 0 0; padding:0; list-style:none; }
         .comment-list li { padding:13px 15px; border:1px solid var(--line); border-radius:12px; background:#f9fbf9; }
-        .comment-list small { margin-left:6px; color:var(--muted); }
-        .comment-list li div { margin-top:5px; color:#40574f; }
+        .comment-item-heading { display:flex; align-items:center; justify-content:space-between; gap:12px; color:var(--navy); font-size:13px; }
+        .comment-item-heading time { color:var(--muted); font-size:11px; }
+        .comment-item p { margin:6px 0 0; overflow-wrap:anywhere; }
+        .comment-empty { color:var(--muted); text-align:center; }
+        .auth-card { max-width:500px; margin:24px auto; padding:clamp(22px,5vw,36px); border:1px solid var(--line); border-radius:18px; background:linear-gradient(145deg,#fff,#f8fbf9); box-shadow:0 10px 30px rgba(18,53,47,.07); }
+        .auth-card > p:not(.auth-footer) { margin-top:-8px; color:var(--muted); }
+        .auth-form { display:grid; gap:15px; margin-top:22px; }
+        .auth-form label { display:grid; gap:6px; color:var(--navy); font-size:13px; font-weight:750; }
+        .auth-form .remember-option { display:flex; align-items:center; gap:8px; font-weight:500; }
+        .auth-form .remember-option input { width:auto; min-height:0; }
+        .auth-error { margin:0; color:#b42318; font-size:12px; font-weight:500; }
+        .auth-footer { margin:18px 0 0; font-size:13px; text-align:center; }
+        .header-tools { display:flex; align-items:center; gap:12px; }
+        .account-nav { display:flex; align-items:center; gap:10px; font-size:12px; }
+        .account-nav form { margin:0; }
+        .account-nav button { min-height:34px; padding:5px 10px; font-size:11px; }
+        .account-nav .account-register { padding:6px 10px; border-radius:9px; background:var(--green); color:white; font-weight:750; text-decoration:none; white-space:nowrap; }
+        .account-user { color:var(--navy); font-weight:750; white-space:nowrap; }
         .admin-panel { border-color:#eddcb8; background:linear-gradient(145deg,#fffefa,#fff); }
         .admin-event-form { display:grid; gap:10px; max-width:520px; }
         .session-alert { margin-bottom:18px; padding:12px 15px; border:1px solid #a6d9bb; border-radius:12px; background:#eaf8ef; color:#145c3d; }
@@ -210,6 +252,9 @@
         @media (max-width:620px) {
             .site-shell { width:100%; min-height:100vh; margin:0; padding:20px 16px 30px; border:0; border-radius:0; }
             .site-header { margin-bottom:26px; padding-bottom:17px; }
+            .header-tools { align-items:flex-end; flex-direction:column; gap:7px; }
+            .account-nav { gap:7px; }
+            .account-user { display:none; }
             .brand-mark { width:45px; height:45px; }
             .brand-wordmark { font-size:21px; }
             .brand-tagline { font-size:8px; letter-spacing:1px; }
@@ -232,6 +277,11 @@
             .lineup-bench { padding:9px; }
             .lineup-panel,.timeline-panel { padding:15px; }
             .content-panel { padding:17px; }
+            .match-card { padding:13px; }
+            .match-card-interactions { align-items:flex-start; flex-direction:column; gap:9px; }
+            .match-prediction-actions { flex-direction:row; }
+            .match-comments-link { align-self:flex-start; }
+            .comment-form-footer { align-items:flex-start; flex-direction:column; }
             th,td { padding:9px 10px; }
         }
         @media (max-width:400px) {
@@ -256,7 +306,21 @@
                     <small class="brand-tagline">FUTBOL · DADES · COMUNITAT</small>
                 </span>
             </a>
-            <span class="season-pill"><span class="season-dot" aria-hidden="true"></span> TEMPORADA 26/27</span>
+            <div class="header-tools">
+                <span class="season-pill"><span class="season-dot" aria-hidden="true"></span> TEMPORADA 26/27</span>
+                <nav class="account-nav" aria-label="Compte">
+                    @auth
+                        <span class="account-user">{{ auth()->user()->name }}</span>
+                        <form method="POST" action="{{ route('logout') }}">
+                            @csrf
+                            <button type="submit">Tanca sessió</button>
+                        </form>
+                    @else
+                        <a href="{{ route('login') }}">Inicia sessió</a>
+                        <a class="account-register" href="{{ route('register') }}">Registra't</a>
+                    @endauth
+                </nav>
+            </div>
         </header>
 
         @if(session('status'))

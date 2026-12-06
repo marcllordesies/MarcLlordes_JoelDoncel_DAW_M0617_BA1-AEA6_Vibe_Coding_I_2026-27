@@ -70,6 +70,12 @@ Peticions fetes durant la conversa per activar i completar el lloc web:
 19. "Pero revisalo en las estadisticas reales"
 
 20. Criteri escollit per actualitzar les estadístiques generals: `current_laliga`, és a dir, les xifres oficials actuals de LaLiga.
+
+21. "Falta 2 cosas, en las jornadas debes poner para poder votar una prediccion (crea botones pequeños en Local, Empate y Visitant). Tambien, la sección de comentarios, hazla, haber como te queda"
+
+22. "Se ha quedado pegado el 'Ja tens compte? Inicia sessió' con el boton 'Crea el compte'"
+
+23. "Solo es una pregunta, se guardan en tiempo real para siempre cada registro?"
 -->
 
 ## Resultats del desenvolupament
@@ -111,8 +117,17 @@ Es van unificar els àlies de Raphinha i Lamine Yamal perquè no apareguessin co
 
 **Nota sobre el tall:** es va escollir expressament el total oficial actual de LaLiga. Per tant, les estadístiques poden incloure partits que l'aplicació encara mostra com a pendents a la J15; això no ha canviat cap resultat ni fixture de la J15 o la J16.
 
+### Prediccions, comentaris i comptes d'usuari
+
+- Es van afegir a cada partit de la jornada botons compactes per votar **Local**, **Empate** o **Visitant**, el percentatge de vots i un indicador de la predicció pròpia. També es pot votar des de la fitxa del partit.
+- Es va completar la secció de comentaris amb formulari validat, autor, data, estat buit i recompte. Després de publicar, la pàgina torna directament a la secció de comentaris.
+- Es van afegir les pantalles i rutes de registre, inici i tancament de sessió perquè les prediccions i els comentaris, restringits a usuaris autenticats, es puguin utilitzar. Les contrasenyes es desen amb hash i el registre públic no permet assignar privilegis d'administrador.
+- Cada compte i comentari es desa a la base de dades en enviar el formulari. Cada usuari conserva una predicció per partit; si la canvia, s'actualitza la votació anterior en lloc de crear un historial de cada clic. La configuració actual utilitza SQLite, de manera que la persistència depèn de conservar el fitxer de base de dades i tenir-ne còpies de seguretat.
+- Es va corregir un solapament al formulari de registre: el marge negatiu del text introductori també afectava l'enllaç inferior «Ja tens compte? Inicia sessió».
+
 ### Validació
 
 - La pàgina principal ha respost amb HTTP 200 i mostra el top 10 actualitzat.
 - La prova del seeder i alias passa (1 prova, 6 assercions) i les proves de partits passen (6 proves, 78 assercions).
 - En executar tota la suite, 8 de 9 proves passen. `ExampleTest` falla perquè la base de dades de prova no té la taula `matches` (`no such table: matches`); no s'ha modificat aquest test ni la seva configuració com a part d'aquestes tasques.
+- Després d'afegir prediccions, comentaris i autenticació, les proves enfocades de comunitat i partits passen (9 proves, 116 assercions), i Pint passa.

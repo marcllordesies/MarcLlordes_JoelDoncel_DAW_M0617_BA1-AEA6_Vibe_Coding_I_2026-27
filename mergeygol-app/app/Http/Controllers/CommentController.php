@@ -13,6 +13,10 @@ class CommentController extends Controller
     {
         $data = $request->validate([
             'content' => ['required', 'string', 'min:2', 'max:500'],
+        ], [
+            'content.required' => 'Escriu un comentari abans de publicar-lo.',
+            'content.min' => 'El comentari ha de tenir almenys 2 caràcters.',
+            'content.max' => 'El comentari no pot superar els 500 caràcters.',
         ]);
 
         Comment::create([
@@ -21,6 +25,8 @@ class CommentController extends Controller
             'content' => $data['content'],
         ]);
 
-        return back()->with('status', 'Comentari publicat.');
+        return redirect()
+            ->to(route('matches.show', $match).'#comments')
+            ->with('status', 'Comentari publicat.');
     }
 }

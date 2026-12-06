@@ -89,23 +89,36 @@
     @endif
 
     <section class="content-panel prediction-panel">
-        <h2>Prediccio 1X2</h2>
+        <h2>Predicció 1X2</h2>
+        @php
+            $predictionOptions = ['1' => 'Local', 'X' => 'Empate', '2' => 'Visitant'];
+        @endphp
         @auth
-            @if(! $alreadyPredicted)
-                <form class="prediction-actions" method="POST" action="{{ route('predictions.store', $match) }}">
-                    @csrf
-                    <button type="submit" name="choice" value="1">1</button>
-                    <button type="submit" name="choice" value="X">X</button>
-                    <button type="submit" name="choice" value="2">2</button>
-                </form>
-            @else
-                <p>Ja has votat en aquest partit.</p>
+            @if($userPrediction)
+                <p class="prediction-current">La teva predicció actual: <strong>{{ $predictionOptions[$userPrediction] }}</strong>. La pots canviar.</p>
             @endif
+            <form class="prediction-actions" method="POST" action="{{ route('predictions.store', $match) }}">
+                @csrf
+                @foreach($predictionOptions as $choice => $label)
+                    <button
+                        class="{{ (string) $userPrediction === (string) $choice ? 'is-selected' : '' }}"
+                        type="submit"
+                        name="choice"
+                        value="{{ $choice }}"
+                        aria-pressed="{{ (string) $userPrediction === (string) $choice ? 'true' : 'false' }}"
+                    >{{ $label }}</button>
+                @endforeach
+            </form>
         @else
-            <p>Inicia sessio per votar.</p>
+            <p>Per votar, <a href="{{ route('login') }}">inicia sessió</a> o <a href="{{ route('register') }}">registra't</a>.</p>
         @endauth
 
-        <p>Local: {{ $predictionPercentages['1'] }}% | Empat: {{ $predictionPercentages['X'] }}% | Visitant: {{ $predictionPercentages['2'] }}%</p>
+        <div class="prediction-results" aria-label="Percentatge de prediccions">
+            @foreach($predictionOptions as $choice => $label)
+                <span>{{ $label }} <strong>{{ $predictionPercentages[$choice] }}%</strong></span>
+            @endforeach
+            <span class="prediction-vote-count">{{ $match->predictions->count() }} vots</span>
+        </div>
     </section>
 
     <div class="match-lineup-layout">
@@ -182,27 +195,52 @@
         </section>
     </div>
 
-    <section class="content-panel comments-panel">
-        <h2>Comentaris</h2>
+    <section class="content-panel comments-panel" id="comments">
+        <div class="comments-heading">
+            <div>
+                <h2>Comentaris</h2>
+                <p>{{ $match->comments->count() }} comentaris del partit</p>
+            </div>
+        </div>
         @auth
-            <form method="POST" action="{{ route('comments.store', $match) }}">
+            <form class="comment-form" method="POST" action="{{ route('comments.store', $match) }}">
                 @csrf
-                <textarea class="comments-input" name="content" rows="3" required></textarea>
-                <button type="submit">Publicar</button>
+                <label for="comment-content">Comparteix la teva opinió</label>
+                <textarea
+                    class="comments-input"
+                    id="comment-content"
+                    name="content"
+                    rows="3"
+                    minlength="2"
+                    maxlength="500"
+                    placeholder="Escriu un comentari sobre el partit..."
+                    required
+                >{{ old('content') }}</textarea>
+                @error('content')
+                    <p class="form-error">{{ $message }}</p>
+                @enderror
+                <div class="comment-form-footer">
+                    <small>Màxim 500 caràcters.</small>
+                    <button type="submit">Publica el comentari</button>
+                </div>
             </form>
         @else
-            <p>Inicia sessio per comentar.</p>
+            <p class="comment-login">
+                Per participar, <a href="{{ route('login') }}">inicia sessió</a> o <a href="{{ route('register') }}">registra't</a>.
+            </p>
         @endauth
 
         <ul class="comment-list">
             @forelse($match->comments as $comment)
-                <li>
-                    <strong>{{ $comment->user->name }}</strong>
-                    <small>{{ $comment->created_at->diffForHumans() }}</small>
-                    <div>{{ $comment->content }}</div>
+                <li class="comment-item">
+                    <div class="comment-item-heading">
+                        <strong>{{ $comment->user->name }}</strong>
+                        <time datetime="{{ $comment->created_at->toIso8601String() }}">{{ $comment->created_at->diffForHumans() }}</time>
+                    </div>
+                    <p>{{ $comment->content }}</p>
                 </li>
             @empty
-                <li>Encara no hi ha comentaris.</li>
+                <li class="comment-empty">Encara no hi ha comentaris. Sigues el primer a compartir la teva opinió.</li>
             @endforelse
         </ul>
     </section>
