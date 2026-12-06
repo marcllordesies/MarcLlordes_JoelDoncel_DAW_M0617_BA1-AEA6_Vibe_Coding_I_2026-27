@@ -27,7 +27,7 @@ MergeYGol és una aplicació web per seguir els partits de futbol per jornades, 
 - **Dades:** SQLite per defecte, amb migracions i seeders de Laravel.
 - **Eines de desenvolupament:** Node.js compatible amb Vite 8 (`^20.19.0` o `>=22.12.0`), npm i PHPUnit `^12.5.12`.
 
-La configuració de Vite encara apunta a `resources/css/app.css` i `resources/js/app.js`, que no són presents al repositori; per això no s'inclou cap ordre de compilació frontend en aquest inici ràpid.
+Els recursos frontend de `resources/css/app.css` i `resources/js/app.js` s'integren a la plantilla amb `@vite` i es compilen amb Vite.
 
 ## Inici ràpid
 
@@ -37,7 +37,7 @@ Executa aquestes ordres des d'un terminal Bash:
 git clone https://github.com/marcllordesies/MarcLlordes_JoelDoncel_DAW_M0617_BA1-AEA6_Vibe_Coding_I_2026-27.git
 cd MarcLlordes_JoelDoncel_DAW_M0617_BA1-AEA6_Vibe_Coding_I_2026-27/mergeygol-app
 cp .env.example .env && touch database/database.sqlite
-composer install && npm install && php artisan key:generate && php artisan migrate --seed
+composer install && npm install && npm run build && php artisan key:generate && php artisan migrate --seed
 php artisan serve --host=127.0.0.1 --port=8000
 ```
 

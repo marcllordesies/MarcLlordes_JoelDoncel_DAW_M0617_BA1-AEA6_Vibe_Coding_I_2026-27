@@ -295,6 +295,7 @@
             *, *::before, *::after { scroll-behavior:auto !important; transition-duration:.01ms !important; }
         }
     </style>
+    @vite(['resources/css/app.css', 'resources/js/app.js'])
 </head>
 <body>
     <main class="site-shell">
@@ -331,15 +332,5 @@
 
         @yield('content')
     </main>
-    <script>
-        document.querySelectorAll('.jornada-selector details').forEach((details) => {
-            details.addEventListener('toggle', () => {
-                if (!details.open) return;
-                document.querySelectorAll('.jornada-selector details').forEach((other) => {
-                    if (other !== details) other.open = false;
-                });
-            });
-        });
-    </script>
 </body>
 </html>

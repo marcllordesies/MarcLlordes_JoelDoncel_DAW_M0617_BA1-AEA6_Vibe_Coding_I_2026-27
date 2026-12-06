@@ -68,7 +68,7 @@ Genera la clau de l'aplicació:
 php artisan key:generate
 ```
 
-Els scripts declarats són `composer setup`, `composer dev`, `composer test`, `npm run dev` i `npm run build`. `composer setup` també executa migracions i una compilació de producció; en aquest repositori la compilació falla perquè falten les entrades de Vite descrites a continuació.
+Els scripts declarats són `composer setup`, `composer dev`, `composer test`, `npm run dev` i `npm run build`. `composer setup` també executa les migracions i la compilació de producció amb Vite.
 
 ## 6. Base de dades i serveis
 
@@ -92,10 +92,10 @@ php artisan serve --host=127.0.0.1 --port=8000
 
 Obre [http://127.0.0.1:8000](http://127.0.0.1:8000) per comprovar la pàgina principal. El port `8000` coincideix amb `APP_URL` a `.env.example`; Vite no declara cap port propi a `vite.config.js`.
 
-`composer dev` executa `php artisan dev`; Laravel hi inicia el servidor, el procés de cua i `npm run dev`. Tanmateix, `vite.config.js` apunta a `resources/css/app.css` i `resources/js/app.js`, que no existeixen al repositori actual. Per això, Vite i `composer dev` no poden arrencar correctament fins que s'afegeixin aquestes entrades o se n'actualitzin els camins. Per comprovar ara la pàgina, inicia només Laravel amb la comanda anterior.
+`composer dev` executa `php artisan dev`; Laravel hi inicia el servidor, el procés de cua i `npm run dev`. La plantilla carrega els recursos CSS i JavaScript configurats a Vite. Per compilar-los per a producció, executa `npm run build` des de `mergeygol-app`.
 
 ## 8. Resolució de problemes comuns
 
 - **Composer indica que la versió de PHP no és compatible:** comprova `php -v` i utilitza PHP que compleixi `^8.3`; després torna a executar `composer install`.
 - **SQLite no troba el controlador o el fitxer de base de dades:** habilita `pdo_sqlite`, comprova que existeixi `database/database.sqlite` i torna a executar `php artisan migrate --seed`.
-- **Vite no troba `resources/css/app.css` o `resources/js/app.js`:** no és un error de `npm install`; afegeix les entrades que espera `vite.config.js` o corregeix-ne els camins abans d'executar `npm run dev` o `npm run build`.
+- **Vite no compila els recursos:** comprova que les dependències de `mergeygol-app` estiguin instal·lades amb `npm install` i torna a executar `npm run build` des d'aquesta carpeta.

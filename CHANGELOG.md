@@ -29,6 +29,7 @@ Tots els canvis destacats de MergeYGol es documenten en aquest fitxer.
 - Dades oficials de LaLiga 2026/27 i estadístiques actuals dels principals jugadors, amb tractament dels seus àlies.
 - Guies d'instal·lació, ús per rols i proves; registre d'ús de la IA i deu captures reals a `docs/img/manual/`.
 - Suite de proves PHPUnit amb tests unitaris i funcionals per a interaccions comunitàries, esdeveniments, alineacions i estadístiques.
+- Entrades de CSS i JavaScript de Vite integrades a la plantilla Blade per compilar i servir els recursos frontend.
 
 ### Canviat
 

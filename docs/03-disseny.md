@@ -11,7 +11,7 @@ L'aplicació es basa en Laravel i segueix el patró MVC. La configuració local 
 ### 2.1. Capa de presentació
 
 - Les vistes Blade de `resources/views/` renderitzen la pàgina inicial, el detall del partit i els formularis d'autenticació i interacció.
-- Els estils CSS s'inclouen a les vistes. `package.json` declara Vite 8 i Tailwind CSS 4; `vite.config.js` apunta a `resources/css/app.css` i `resources/js/app.js`, que actualment no són al repositori.
+- Les vistes Blade carreguen els recursos de `resources/css/app.css` i `resources/js/app.js` amb la directiva `@vite`. Vite 8 compila el CSS amb Tailwind CSS 4 i empaqueta el JavaScript de la interfície.
 - La interfície incorpora regles CSS per adaptar-se a diferents amplades de pantalla.
 
 ### 2.2. Capa d'aplicació

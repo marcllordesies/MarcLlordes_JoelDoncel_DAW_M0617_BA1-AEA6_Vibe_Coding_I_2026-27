@@ -25,7 +25,7 @@ L'abast de la proposta se centra en la consulta pública, la participació auten
 Per assolir aquests objectius, el projecte es basarà en l'entorn següent:
 
 * **Backend:** PHP `^8.3` i Laravel `^13.17`, amb arquitectura MVC, ORM Eloquent, rutes web i middleware d'autenticació i autorització.
-* **Interfície:** Vistes Blade i CSS. El projecte declara Vite 8 i Tailwind CSS 4 per a la gestió dels recursos frontend; les entrades de compilació encara s'han de completar.
+* **Interfície:** Vistes Blade i CSS. Vite 8 i Tailwind CSS 4 gestionen els recursos frontend d'estil i JavaScript.
 * **Entorn de desenvolupament:** Visual Studio Code i Composer per a les dependències PHP; Node.js i npm per a les eines frontend.
 * **Base de dades:** SQLite com a connexió local predeterminada, amb esquema relacional gestionat mitjançant migracions. Laravel també disposa de configuració per a altres motors, però no cal MySQL per a l'entorn local documentat.
 * **Desplegament:** La configuració actual està orientada a l'entorn local (`http://127.0.0.1:8000`). La posada en producció i l'assignació d'una URL pública quedarien com a pas posterior, pendent de configurar.

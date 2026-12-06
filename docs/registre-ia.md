@@ -159,3 +159,8 @@ Es van unificar els àlies de Raphinha i Lamine Yamal perquè no apareguessin co
 
 - Es van revisar `docs/01-proposta.md`, `docs/02-requisits.md` i `docs/03-disseny.md` contra les funcionalitats implementades, les migracions, els models i les rutes; es van completar els apartats pendents i es van retirar les promeses d'API, CRUD i telemetria que no corresponen a l'aplicació.
 - Es van comprovar els enllaços interns, les deu captures, els rols, les instruccions locals i l'estat del desplegament als fitxers Markdown. `composer test` va finalitzar amb 12 proves aprovades i 124 assercions; la base SQLite local es va excloure del versionat.
+
+### Correcció posterior dels recursos Vite
+
+- Després de la revisió es van afegir les entrades CSS i JavaScript esperades per Vite i es va integrar `@vite` a la plantilla, traslladant-hi el comportament existent del selector de jornades.
+- `npm run build` ha acabat correctament; la pàgina local respon amb HTTP 200 i carrega els dos recursos generats. La suite `composer test` continua passant: 12 proves i 124 assercions.
